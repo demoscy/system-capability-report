@@ -22,7 +22,7 @@ ARCH_ALIASES = {
 
 
 def architecture():
-    """Normalize known architecture labels; never echo unexpected strings."""
+    """Normalize platform-reported architecture; it may reflect process emulation."""
     return ARCH_ALIASES.get(platform.machine().lower(), 'unknown')
 
 
@@ -139,7 +139,8 @@ def collect_memory(family):
 def disk_report(path):
     # Avoid obvious remote/UNC or URI paths. OS-mounted remote filesystems
     # may be indistinguishable here: users must supply an explicitly local path.
-    if path.startswith(('//', '\\\\')) or '://' in path:
+    normalized_prefix = path[:2].replace('\\', '/')
+    if normalized_prefix == '//' or '://' in path:
         return {'status': 'rejected_path', 'total_bytes': None, 'free_bytes': None}
     try:
         usage = shutil.disk_usage(path)
